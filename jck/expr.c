@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+static int OpPrec[] = {0, 10, 10, 20, 20, 0};
+
 ASTop arithop(tokentype tok) {
     switch (tok) {
         case T_PLUS:
@@ -21,6 +23,15 @@ ASTop arithop(tokentype tok) {
             fprintf(stderr, "[ERROR] : Unknown token on line %d\n", Line);
             exit(1);
     }
+}
+
+static int op_precedence(tokentype tok) {
+    int prec = OpPrec[tok];
+    if (prec == 0) {
+        fprintf(stderr, "[ERROR]: syntax error on line %d, token %d\n",Line,tok);
+        exit(1);
+    }
+    return prec;
 }
 
 /**
@@ -48,23 +59,22 @@ ASTnode *primary() {
  * 
  * @return ASTnode* 
  */
-ASTnode *binexpr() {
+ASTnode *binexpr(int ptp) {
     ASTnode *n, *left, *right;
-    int nodetype;
+    tokentype tok;
 
     left = primary();
 
-    // No more token
-    if ( Token.token == T_EOF ) {
-        return left;
+    tok = Token.token;
+    while (op_precedence(tok) > ptp) {
+        scan(&Token);
+        right = binexpr(op_precedence(tok));
+        left = mkastnode(arithop(tok), left, right, 0);
+        tok = Token.token;
+        if (tok == T_EOF) {
+            return left;
+        }
     }
 
-    nodetype = arithop(Token.token);
-
-    scan(&Token);
-
-    right = binexpr();
-
-    n = mkastnode(nodetype, left, right, 0);
-    return n;
+    return left;
 }

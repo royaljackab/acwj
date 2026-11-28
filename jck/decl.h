@@ -12,7 +12,13 @@ ASTnode *mkastunary(ASTop op, ASTnode *left, int intvalue);
 
 // expr.c
 ASTnode *primary();
-ASTnode *binexpr();
+ASTnode *binexpr(int ptp);
+ASTop arithop(tokentype tok);
+
+// expr2.c
+struct ASTnode *additive_expr();
+struct ASTnode *multiplicative_expr();
+
 
 // interp.c
 int interpretAST(ASTnode *n);

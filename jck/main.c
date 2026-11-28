@@ -35,7 +35,7 @@ int main(int argc, char *argv[]) {
     ASTnode *n;
     
     scan(&Token);
-    n = binexpr();
+    n = binexpr(0);
     printf("-> %d\n", interpretAST(n));
     exit(0);
 }
